@@ -44,8 +44,23 @@ run_stage() {
   fi
 }
 
+stage_audit_excel() {
+  local dest="$RESULTS/manual-audit.xlsx"
+  if [ ! -e "$AUDIT_XLSX" ]; then
+    log "WARNING: no audit workbook at $AUDIT_XLSX after prepare; nothing to copy"
+    return
+  fi
+  cp -f "$AUDIT_XLSX" "$dest"
+  log "=================================================================="
+  log "READY TO PUSH: manual-audit.xlsx copied to results/ -- Aisha wants"
+  log "this on GitHub so she can verify the prepared data. Push it now:"
+  log "  cd $ROOT && git add results/manual-audit.xlsx && git commit -m 'Add data audit workbook' && git push"
+  log "=================================================================="
+}
+
 run_stage setup        bash run_without_masking.sh setup
 run_stage prepare      bash run_without_masking.sh prepare
+stage_audit_excel
 run_stage pretrained   bash run_without_masking.sh pretrained
 run_stage train-V0     bash run_without_masking.sh train V0
 run_stage train-V2     bash run_without_masking.sh train V2

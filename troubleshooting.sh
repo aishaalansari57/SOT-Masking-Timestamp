@@ -22,3 +22,13 @@ export HF_HOME=/home/ahmedubc/scratch/hf_cache
 
 bash install.sh
 bash run_without_masking.sh
+
+
+
+
+
+
+
+
+# cd /project/6101771/ahmedubc/aisha
+# sbatch slurm/run_without_masking.slurm
