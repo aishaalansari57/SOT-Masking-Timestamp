@@ -7,3 +7,5 @@ __pycache__/
 # workbook -- not the bulky per-example prediction dumps.
 results/**/predictions.jsonl
 results/**/matched-pauses.json
+
+voxstudy/__pycache__/
