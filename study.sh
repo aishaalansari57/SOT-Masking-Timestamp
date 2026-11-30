@@ -9,7 +9,8 @@ SOURCES="${SOURCES:-$BASE/sources}"
 RUNS="${RUNS:-$BASE/runs}"
 RESULTS="${RESULTS:-$BASE/results}"
 CACHE="${CACHE:-$BASE/cache}"
-PYTHON="${PYTHON:-$ROOT/.venv/bin/python}"
+VENV_DIR="${VENV_DIR:-$ROOT/.venv}"
+PYTHON="${PYTHON:-$VENV_DIR/bin/python}"
 ACTION="${1:-help}"
 VARIANT="${2:-}"
 mkdir -p "$BASE/logs"
@@ -18,7 +19,7 @@ exec > >(tee -a "$LOG") 2>&1
 printf 'Stage: %s\nStudy: %s\nLog: %s\n' "$ACTION" "$STUDY" "$LOG"
 case "$ACTION" in
  setup)
-   python3 -m venv "$ROOT/.venv"
+   python3 -m venv "$VENV_DIR"
    "$PYTHON" -m pip install --upgrade pip
    "$PYTHON" -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cu128
    "$PYTHON" -m pip install -r requirements.txt

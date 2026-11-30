@@ -14,7 +14,7 @@
 #SBATCH --nodes=1
 #SBATCH --gpus-per-node=l40s:1
 #SBATCH --cpus-per-task=24
-#SBATCH --mem=64G
+#SBATCH --mem=24G
 #SBATCH --time=1-00:00:00
 
 set -euo pipefail
@@ -22,11 +22,6 @@ cd "$SLURM_SUBMIT_DIR"
 mkdir -p logs/slurm
 
 source slurm/env.sh
-
-# study.sh setup always creates ROOT/.venv; keep the real venv on scratch
-# (torch+CUDA wheels and the HF cache are too large for the home/project
-# quota) and have the repo-relative path point at it.
-[ -L "$ROOT/.venv" ] || ln -s "$BASE/.venv" "$ROOT/.venv"
 
 module load StdEnv/2023 gcc/12.3 cuda/13.2 arrow/23.0.1 python/3.11.5
 

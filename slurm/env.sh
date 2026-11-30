@@ -18,7 +18,10 @@ export HF_HOME="${HF_HOME:-$CACHE}"
 export RESULTS="${RESULTS:-$REPO/results}"
 
 export ROOT="${ROOT:-$REPO}"
-export PYTHON="${PYTHON:-$BASE/.venv/bin/python}"
+# The venv (torch+CUDA wheels) is too large for the home/project quota, so it
+# lives on scratch; study.sh setup creates it at VENV_DIR instead of ROOT/.venv.
+export VENV_DIR="${VENV_DIR:-$BASE/.venv}"
+export PYTHON="${PYTHON:-$VENV_DIR/bin/python}"
 
 export SEED="${SEED:-1986}"
 export PYTHONDONTWRITEBYTECODE=1
