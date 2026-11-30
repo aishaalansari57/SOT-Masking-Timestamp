@@ -15,7 +15,7 @@
 #SBATCH --gpus-per-node=l40s:1
 #SBATCH --cpus-per-task=24
 #SBATCH --mem=64G
-#SBATCH --time=2-00:00:00
+#SBATCH --time=1-00:00:00
 
 set -euo pipefail
 cd "$SLURM_SUBMIT_DIR"
@@ -58,14 +58,27 @@ stage_audit_excel() {
   log "=================================================================="
 }
 
+# run_without_masking.sh train always calls study.sh train (never resume), which
+# errors out ("Existing completed epochs; use resume.") if a previous attempt already
+# finished at least one epoch. Pick train vs. resume based on run state so a resubmit
+# after a time limit/preemption continues instead of crashing.
+train_or_resume() {
+  local variant=$1 run="$RUNS/$variant"
+  if [ -f "$run/last.json" ]; then
+    run_stage "train-$variant" bash run_without_masking.sh resume "$variant"
+  else
+    run_stage "train-$variant" bash run_without_masking.sh train "$variant"
+  fi
+}
+
 run_stage setup        bash run_without_masking.sh setup
 run_stage prepare      bash run_without_masking.sh prepare
 stage_audit_excel
 run_stage pretrained   bash run_without_masking.sh pretrained
-run_stage train-V0     bash run_without_masking.sh train V0
-run_stage train-V2     bash run_without_masking.sh train V2
-run_stage train-V3     bash run_without_masking.sh train V3
-run_stage train-V4     bash run_without_masking.sh train V4
+train_or_resume V0
+train_or_resume V2
+train_or_resume V3
+train_or_resume V4
 run_stage compare      bash run_without_masking.sh compare
 
 log "pipeline complete; results in ${RESULTS#$ROOT/}"
