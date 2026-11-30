@@ -1,0 +1,45 @@
+{
+  "scope": "4000 synthetic metadata schedules; not a LibriSpeech corpus or ASR benchmark",
+  "diagnostics": {
+    "same": {
+      "n": 12000,
+      "mean": 0.2231809270833333,
+      "quantiles": [
+        0.0,
+        0.08234375000000001,
+        0.2194375,
+        0.356140625,
+        0.4999375
+      ],
+      "zero_fraction": 0.09808333333333333,
+      "histogram": [
+        1177,
+        2752,
+        2718,
+        2729,
+        2624
+      ]
+    },
+    "change": {
+      "n": 16000,
+      "mean": 0.2263226796875,
+      "quantiles": [
+        0.0,
+        0.0861875,
+        0.2255625,
+        0.361015625,
+        0.5
+      ],
+      "zero_fraction": 0.1000625,
+      "histogram": [
+        1601,
+        3466,
+        3703,
+        3657,
+        3573
+      ]
+    },
+    "raw_gap_auc": 0.5055811666666666,
+    "scope": "Inserted main-dataset gaps only; natural leading/trailing silence is not measured."
+  }
+}
