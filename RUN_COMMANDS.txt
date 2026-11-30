@@ -1,0 +1,119 @@
+VOXTRAL V3 — RUN ONE BLOCK AT A TIME IN THE COLAB TERMINAL
+Do not put %%bash in the terminal. The notebook supplies separate cells instead.
+Use a fresh STUDY/RUNS: old generated audio still contains old gap cues.
+All five experiments and the unadapted baselines use the SAME newly generated audio.
+
+1. PATHS (repeat these exports in each new terminal session)
+
+export ROOT=/content/voxtral-speaker-study-v3
+export BASE=/content/VoxtralSpeakerStudyV3
+export STUDY="$BASE/data/speaker-v3"
+export SOURCES="$BASE/sources"
+export RUNS="$BASE/runs"
+export RESULTS="$BASE/results"
+export CACHE="$BASE/cache"
+export PYTHON="$ROOT/.venv/bin/python"
+# EDIT this to the existing extracted LibriSpeech folder:
+export LIBRISPEECH_ROOT=/content/SOTResearch/data/LibriSpeech
+export EPOCHS=30 MIN_EPOCHS=3 PATIENCE=3 SEED=1986
+cd "$ROOT"
+
+2. SETUP
+
+bash study.sh setup
+
+# Pin ONE immutable base revision for all runs and preserve this small file.
+if [[ ! -s "$BASE/model_revision.txt" ]]; then
+    "$PYTHON" -c 'from huggingface_hub import HfApi; print(HfApi().model_info("mistralai/Voxtral-Mini-3B-2507").sha)' > "$BASE/model_revision.txt"
+fi
+export MODEL_REVISION="$(cat "$BASE/model_revision.txt")"
+
+3. DATA (no LibriSpeech download; uses the extracted files above)
+
+bash study.sh sources
+bash study.sh data
+bash study.sh audit
+# Optional full audio hash verification:
+# bash study.sh verify
+
+4. PRETRAINED CONTROLS (run separately)
+
+bash study.sh pretrained P0
+
+# Optional plain-instruction control:
+bash study.sh pretrained P1
+
+# Same CC prompt as trained V0, no adapter and no history mask:
+bash study.sh pretrained V0
+
+5. V0: CHRONOLOGICAL CC
+
+bash study.sh smoke V0
+bash study.sh train V0
+bash study.sh evaluate V0
+
+6. V1: CHRONOLOGICAL CC + HISTORY MASK
+
+bash study.sh smoke V1
+bash study.sh train V1
+bash study.sh evaluate V1
+
+7. V2: CHRONOLOGICAL RECURRING SPEAKER IDS
+
+bash study.sh smoke V2
+bash study.sh train V2
+bash study.sh evaluate V2
+
+8. V3: SPEAKER-GROUPED TEXT WITH CC
+
+bash study.sh smoke V3
+bash study.sh train V3
+bash study.sh evaluate V3
+
+9. V4: SPEAKER-GROUPED TEXT WITH SPEAKER IDS
+
+bash study.sh smoke V4
+bash study.sh train V4
+bash study.sh evaluate V4
+
+10. COMPARE completed P0, V0 and V1
+
+bash study.sh compare
+
+# Optional all chronological controls; do NOT include grouped V3/V4 in this table:
+"$PYTHON" -m voxstudy.compare --results \
+  "Native=$RESULTS/P0/pretrained" "Plain-prompt=$RESULTS/P1/pretrained" \
+  "Pretrained-CC=$RESULTS/V0/pretrained" "SOT=$RESULTS/V0/evaluate" \
+  "History-mask=$RESULTS/V1/evaluate" --output "$RESULTS/comparison-all"
+
+11. RESUME — choose ONE interrupted variant (keep original settings)
+
+bash study.sh resume V1
+
+If no complete train+dev epoch exists, rerun train instead. Completed or early-stopped
+runs are not extended by resume. An interrupted epoch restarts from the previous complete
+one. Do not run train and resume for the same run simultaneously.
+
+12. TRACK in another terminal
+
+# Copy the exact Log: path printed by the running command:
+tail -n 50 -F /exact/printed/log/file.log
+
+# In a separate terminal:
+watch -n 2 nvidia-smi
+
+13. OPTIONAL DRIVE OUTPUTS — mount Drive first, then set BEFORE starting runs
+
+export RUNS=/content/drive/MyDrive/VoxtralSpeakerStudyV3/runs
+export RESULTS=/content/drive/MyDrive/VoxtralSpeakerStudyV3/results
+
+Keep STUDY local for faster audio reads. All local /content files may disappear on
+runtime replacement. When backing up, copy the entire STUDY (not just audio), including
+manifests and data_lock.json, plus runs/results. Back up checkpoints only when idle.
+Do not change output directories mid-job. No automatic Drive trash deletion is included.
+
+DEFAULT COUNTS: 6000 train, 800 dev, 4000 main test, 3200 paired pause recordings.
+DATA LENGTH: all 20–30 seconds. No absolute/delta timestamps or long-duration data here.
+RANDOMNESS: same gap distribution at both boundary labels; seeded for reproducibility.
+A new random seed is a new study. The model can still memorize; these changes remove
+known deterministic cues rather than guarantee the absence of all shortcuts.

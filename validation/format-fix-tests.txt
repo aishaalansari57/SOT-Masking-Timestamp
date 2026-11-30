@@ -1,0 +1,99 @@
+test_comparison_complete_and_missing_metrics (test_baselines.BaselineTests.test_comparison_complete_and_missing_metrics) ... Comparison saved: /tmp/tmposs8fq2k/out/comparison.csv
+ok
+test_comparison_rejects_budget_difference (test_baselines.BaselineTests.test_comparison_rejects_budget_difference) ... ok
+test_comparison_rejects_partial (test_baselines.BaselineTests.test_comparison_rejects_partial) ... ok
+test_no_fake_speaker_metrics (test_baselines.BaselineTests.test_no_fake_speaker_metrics) ... ok
+test_plain_and_sot_same_lexical_scoring (test_baselines.BaselineTests.test_plain_and_sot_same_lexical_scoring) ... ok
+test_plain_reference (test_baselines.BaselineTests.test_plain_reference) ... ok
+test_pretrained_v1_does_not_mask (test_baselines.BaselineTests.test_pretrained_v1_does_not_mask) ... {
+  "n": 1,
+  "expected": 1,
+  "coverage": 1.0,
+  "wer": 0.0,
+  "boundary_count_accuracy": 1.0,
+  "format_validity_rate": 1.0,
+  "boundary_count_accuracy_valid_format": 1.0,
+  "boundary_precision": 1.0,
+  "boundary_recall": 1.0,
+  "boundary_alignment_coverage": 1.0,
+  "matched_word_speaker_error": null,
+  "false_change_rate_at_same_speaker_splices": 0.0,
+  "splice_alignment_coverage": 1.0,
+  "paired_boundary_error": null,
+  "paired_boundary_alignment_coverage": null,
+  "counts": {
+    "words": 5,
+    "word_errors": 0,
+    "expected_boundaries": 2,
+    "predicted_boundaries": 2,
+    "boundary_count_exact": 1,
+    "format_valid": 1,
+    "boundary_count_exact_valid_format": 1,
+    "malformed": 0,
+    "substitutions": 0,
+    "deletions": 0,
+    "insertions": 0,
+    "boundary_tp": 2,
+    "boundary_fp": 0,
+    "boundary_fn": 0,
+    "predicted_aligned_boundaries": 2,
+    "reference_aligned_boundaries": 2,
+    "aligned_adjacencies": 4,
+    "total_adjacencies": 4,
+    "aligned_same_speaker_adjacencies": 2,
+    "same_speaker_splices": 1,
+    "aligned_same_speaker_splices": 1,
+    "false_changes_at_same_speaker_splices": 0
+  },
+  "speaker_metrics_applicable": true,
+  "stop_reasons": {
+    "eos": 1,
+    "budget": 0
+  }
+}
+/workspace/scratch/645943524475/outputs/voxtral-speaker-study-v3/tests/test_baselines.py:56: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpchr6dv83/out/evaluation.lock' mode='w' encoding='UTF-8'>
+  evaluate(a)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_denominator (test_format.FormatTests.test_denominator) ... ok
+test_invalid_count_correct (test_format.FormatTests.test_invalid_count_correct) ... ok
+test_legacy_and_baseline (test_format.FormatTests.test_legacy_and_baseline) ... ok
+test_misplaced (test_format.FormatTests.test_misplaced) ... ok
+test_offline_rescore (test_format.FormatTests.test_offline_rescore) ... ok
+test_repeated (test_format.FormatTests.test_repeated) ... ok
+test_sc (test_format.FormatTests.test_sc) ... ok
+test_unknown_and_empty (test_format.FormatTests.test_unknown_and_empty) ... ok
+test_valid_targets (test_format.FormatTests.test_valid_targets) ... ok
+test_checkpoint_retention_and_corruption (test_pipeline.PipelineTests.test_checkpoint_retention_and_corruption) ... ok
+test_small_complete_dataset_and_relocation (test_pipeline.PipelineTests.test_small_complete_dataset_and_relocation) ... ok
+test_gap_draw_does_not_read_identity_rng (test_randomization.RandomizationTests.test_gap_draw_does_not_read_identity_rng) ... ok
+test_gaps_are_not_resampled_when_selecting_audio (test_randomization.RandomizationTests.test_gaps_are_not_resampled_when_selecting_audio) ... ok
+test_repetitions_are_not_tied_to_even_odd_index (test_randomization.RandomizationTests.test_repetitions_are_not_tied_to_even_odd_index) ... ok
+test_reproducible_but_seed_changes (test_randomization.RandomizationTests.test_reproducible_but_seed_changes) ... ok
+test_same_gap_law_on_both_labels (test_randomization.RandomizationTests.test_same_gap_law_on_both_labels) ... ok
+test_schedule_exact_changes_and_random_positions (test_randomization.RandomizationTests.test_schedule_exact_changes_and_random_positions) ... ok
+test_selected_pair_error (test_randomization.RandomizationTests.test_selected_pair_error) ... ok
+test_false_pause_change (test_study.CoreTests.test_false_pause_change) ... ok
+test_group_count_not_change_count (test_study.CoreTests.test_group_count_not_change_count) ... ok
+test_mask_rules (test_study.CoreTests.test_mask_rules) ... ok
+test_masked_prompt_identical (test_study.CoreTests.test_masked_prompt_identical) ... ok
+test_matched_render (test_study.CoreTests.test_matched_render) ... ok
+test_missing_words_coverage (test_study.CoreTests.test_missing_words_coverage) ... ok
+test_native_mask_preserved (test_study.CoreTests.test_native_mask_preserved) ... ok
+test_offset_window (test_study.CoreTests.test_offset_window) ... ok
+test_partial_json (test_study.CoreTests.test_partial_json) ... ok
+test_perfect (test_study.CoreTests.test_perfect) ... ok
+test_plan (test_study.CoreTests.test_plan) ... ok
+test_recurring_error (test_study.CoreTests.test_recurring_error) ... ok
+test_targets (test_study.CoreTests.test_targets) ... ok
+test_cached_mask_logits (test_study.TinyVoxtralTests.test_cached_mask_logits) ... ok
+test_lora_audio_backward_save (test_study.TinyVoxtralTests.test_lora_audio_backward_save) ... /home/agent/.local/lib/python3.12/site-packages/peft/utils/save_and_load.py:286: UserWarning: Could not find a config file in  - will assume that the vocabulary was not modified.
+  warnings.warn(
+ok
+test_no_mask_equivalence (test_study.TinyVoxtralTests.test_no_mask_equivalence) ... ok
+
+----------------------------------------------------------------------
+Ran 41 tests in 1.880s
+
+OK
+Rescored without generation: /tmp/tmpayolg81g/fixed

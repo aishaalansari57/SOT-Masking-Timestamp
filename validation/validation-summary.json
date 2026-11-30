@@ -1,0 +1,33 @@
+{
+  "offline_tests": 32,
+  "offline_passed": 32,
+  "processor_templates_passed": [
+    "V0",
+    "V1",
+    "V2",
+    "V3",
+    "V4"
+  ],
+  "notebook": "JSON structure checked; nbformat not installed",
+  "full_3b_gpu_training_tested": false,
+  "cuda_available": false,
+  "validation_device": "CPU",
+  "python": "3.12.14",
+  "versions": {
+    "torch": "2.8.0+cpu",
+    "transformers": "4.57.1",
+    "peft": "0.17.1",
+    "numpy": "2.2.6",
+    "soundfile": "0.13.1",
+    "accelerate": "1.11.0"
+  },
+  "scope": "CPU tests: random schedules, shared gap law, fixed gap values across source selection, selected-boundary metrics, full small synthetic generation, unequal main/pause counts, split filtering/relocation, pretrained controls, comparisons, tiny Voxtral mask/cache parity and LoRA gradients/save-load. No full 3B GPU run.",
+  "processor_baselines_passed": [
+    "P0_native_transcription",
+    "P1_plain_instruction"
+  ],
+  "full_3b_gpu_inference_tested": false,
+  "release": "v3-randomized-boundaries",
+  "randomization_simulation": "4000 synthetic schedules, 28000 boundaries; raw inserted-gap AUC 0.50558",
+  "full_librispeech_generation_tested": false
+}
