@@ -1,4 +1,9 @@
 old/
 logs/
-slurm/*.out
-slurm/*.err
+__pycache__/
+*.pyc
+
+# results/ should only carry small summary/comparison files and the audit
+# workbook -- not the bulky per-example prediction dumps.
+results/**/predictions.jsonl
+results/**/matched-pauses.json

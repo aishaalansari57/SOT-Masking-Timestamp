@@ -1,6 +1,7 @@
 """Index existing LibriSpeech and build matched, portable conversation datasets."""
 import argparse
 from collections import Counter,defaultdict
+from itertools import combinations
 import json
 from pathlib import Path
 import random
@@ -130,13 +131,23 @@ def plan(sources,c,rng,extras,min_s,max_s,gaps):
     speech_min=int(np.ceil((min_s-sum(gaps))*SR));speech_max=int(np.floor((max_s-sum(gaps))*SR))
     # Assign real identities to the already-drawn abstract schedule. Feasibility
     # may change the chosen people, never the change locations or gap values.
-    for _ in range(1000):
-        identities=rng.sample(eligible,k)
-        if any(len(pools[identities[j]])<num for j,num in needed.items()):continue
+    def feasible(identities):
+        if any(len(pools[identities[j]])<num for j,num in needed.items()):return False
         low=sum(sum(sorted(u['num_samples'] for u in pools[identities[j]])[:num]) for j,num in needed.items())
         high=sum(sum(sorted((u['num_samples'] for u in pools[identities[j]]),reverse=True)[:num]) for j,num in needed.items())
-        if low<=speech_max and high>=speech_min:break
-    else:raise ValueError('No source identities can fill the fixed random schedule and duration; add shorter sources.')
+        return low<=speech_max and high>=speech_min
+    identities=None
+    for _ in range(1000):
+        candidate=rng.sample(eligible,k)
+        if feasible(candidate):identities=candidate;break
+    if identities is None:
+        # Random sampling above is a 1000-try shortcut; an exhaustive search over
+        # every k-combination of eligible speakers only runs when it fails, and
+        # finds a feasible assignment whenever one exists (never resamples gaps
+        # or the change schedule -- same guarantee as the fast path above).
+        for combo in combinations(eligible,k):
+            if feasible(list(combo)):identities=list(combo);break
+        else:raise ValueError('No source identities can fill the fixed random schedule and duration; add shorter sources.')
     seq=[identities[j] for j in canonical]
     for _ in range(2000):
         used=set();us=[];samples=0
