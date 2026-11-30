@@ -19,9 +19,12 @@ exec > >(tee -a "$LOG") 2>&1
 printf 'Stage: %s\nStudy: %s\nLog: %s\n' "$ACTION" "$STUDY" "$LOG"
 case "$ACTION" in
  setup)
-   python3 -m venv "$VENV_DIR"
-   "$PYTHON" -m pip install --upgrade pip
-   "$PYTHON" -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cu128
+   # torch==2.8.0+cu128 isn't built for this cluster; the Alliance wheelhouse's
+   # closest computecanada build (2.7.1, --no-index) is used instead, the same
+   # way old/install.sh pins its dependencies.
+   virtualenv --no-download "$VENV_DIR"
+   "$PYTHON" -m pip install --no-index --upgrade pip
+   "$PYTHON" -m pip install --no-index torch==2.7.1
    "$PYTHON" -m pip install -r requirements.txt
    "$PYTHON" -m unittest discover -s test -v
    ;;

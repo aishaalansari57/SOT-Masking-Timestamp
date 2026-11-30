@@ -3,7 +3,7 @@
 # Source this from the slurm script or an interactive salloc session --
 # never run it directly.
 
-REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Heavy data (audio, generated dataset, HF cache, checkpoints) lives on scratch.
 export BASE="${BASE:-$HOME/scratch/aisha-voxtral}"

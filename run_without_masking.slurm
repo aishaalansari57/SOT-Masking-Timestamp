@@ -21,7 +21,7 @@ set -euo pipefail
 cd "$SLURM_SUBMIT_DIR"
 mkdir -p logs/slurm
 
-source slurm/env.sh
+source env.sh
 
 module load StdEnv/2023 gcc/12.3 cuda/13.2 arrow/23.0.1 python/3.11.5
 
