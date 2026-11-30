@@ -1,0 +1,56 @@
+#!/bin/bash
+# Full Voxtral speaker-study pipeline (no history masking): setup, dataset
+# prep, pretrained baselines, train+evaluate V0/V2/V3/V4, then compare.
+# Resubmit after any time limit/preemption -- run_without_masking.sh and
+# study.sh both skip finished stages and resume training from the last
+# checkpoint.
+#SBATCH --job-name=voxtral-speaker
+#SBATCH --output=logs/slurm/%x.%j.out
+#SBATCH --error=logs/slurm/%x.%j.err
+#SBATCH --open-mode=append
+#SBATCH --account=aip-lsigal
+#SBATCH --mail-user=ahmed.ghuf@gmail.com
+#SBATCH --mail-type=ALL
+#SBATCH --nodes=1
+#SBATCH --gpus-per-node=l40s:1
+#SBATCH --cpus-per-task=24
+#SBATCH --mem=64G
+#SBATCH --time=2-00:00:00
+
+set -euo pipefail
+cd "$SLURM_SUBMIT_DIR"
+mkdir -p logs/slurm
+
+source slurm/env.sh
+
+# study.sh setup always creates ROOT/.venv; keep the real venv on scratch
+# (torch+CUDA wheels and the HF cache are too large for the home/project
+# quota) and have the repo-relative path point at it.
+[ -L "$ROOT/.venv" ] || ln -s "$BASE/.venv" "$ROOT/.venv"
+
+module load StdEnv/2023 gcc/12.3 cuda/13.2 arrow/23.0.1 python/3.11.5
+
+log() { echo "[$(date '+%F %T')] $*" | tee -a logs/progress.log; }
+
+run_stage() {
+  local name=$1 rc=0; shift
+  log "stage '$name' starting: $*"
+  "$@" > >(tee -a "logs/$name.log") 2> >(tee -a "logs/$name.log" >&2) || rc=$?
+  if [ "$rc" = 0 ]; then
+    log "stage '$name' finished"
+  else
+    log "stage '$name' FAILED (exit $rc); see logs/$name.log"
+    exit 1
+  fi
+}
+
+run_stage setup        bash run_without_masking.sh setup
+run_stage prepare      bash run_without_masking.sh prepare
+run_stage pretrained   bash run_without_masking.sh pretrained
+run_stage train-V0     bash run_without_masking.sh train V0
+run_stage train-V2     bash run_without_masking.sh train V2
+run_stage train-V3     bash run_without_masking.sh train V3
+run_stage train-V4     bash run_without_masking.sh train V4
+run_stage compare      bash run_without_masking.sh compare
+
+log "pipeline complete; results in ${RESULTS#$ROOT/}"

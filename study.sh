@@ -22,7 +22,7 @@ case "$ACTION" in
    "$PYTHON" -m pip install --upgrade pip
    "$PYTHON" -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cu128
    "$PYTHON" -m pip install -r requirements.txt
-   "$PYTHON" -m unittest discover -s tests -v
+   "$PYTHON" -m unittest discover -s test -v
    ;;
  sources)
    : "${LIBRISPEECH_ROOT:?Set LIBRISPEECH_ROOT to the existing folder containing train-clean-100, dev-clean, test-clean}"
@@ -37,7 +37,7 @@ case "$ACTION" in
    ;;
  audit) "$PYTHON" -m voxstudy.data audit --study "$STUDY" ;;
  verify) "$PYTHON" -m voxstudy.data audit --study "$STUDY" --verify-audio ;;
- tests) "$PYTHON" -m unittest discover -s tests -v ;;
+ tests) "$PYTHON" -m unittest discover -s test -v ;;
  compare)
    "$PYTHON" -m voxstudy.compare --results "Pretrained-native=$RESULTS/P0/pretrained" \
      "SOT-CC=$RESULTS/V0/evaluate" "SOT-history-mask=$RESULTS/V1/evaluate" --output "$RESULTS/comparison"
