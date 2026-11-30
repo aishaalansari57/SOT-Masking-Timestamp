@@ -25,28 +25,27 @@ class PipelineTests(unittest.TestCase):
                         lines.append(uid+' natural words from this speaker')
                     (folder/f'{s}-1.trans.txt').write_text('\n'.join(lines))
             args=SimpleNamespace(study=str(study),sources=str(sources),librispeech_root=str(raw),seed=1986,
-                train_per_c=2,dev_per_c=1,test_per_c=3,pause_per_c=1)
+                train_per_c=2,dev_per_c=1,test_per_c=3,pause_per_c=0)
             with contextlib.redirect_stdout(io.StringIO()):index(raw,sources,allow_partial=True);prepare(args)
             rows=load_study(study,verify_audio=True)
-            self.assertEqual(len(rows),68)
+            self.assertEqual(len(rows),36)
             self.assertEqual(len(load_study(study,'train')),8)
             self.assertEqual(len(load_study(study,'dev')),4)
-            self.assertEqual(len(load_study(study,'test')),56)
+            self.assertEqual(len(load_study(study,'test')),24)
             for c in range(2,10):
                 self.assertEqual(sum(r['split']=='test' and r['changes']==c and not r['condition'].startswith('pause_') for r in rows),3)
-            paired={}
+            self.assertFalse(any(r['condition'].startswith('pause_') for r in rows))
+            self.assertTrue(all(r['paired_boundary_index'] is None for r in rows))
             for r in rows:
                 self.assertLessEqual(r['duration'],30.0001)
-                if r['condition'].startswith('pause_'):paired.setdefault(r['pair_id'],[]).append(r)
-            self.assertEqual(len(paired),8)
-            self.assertEqual({r['paired_boundary_type'] for group in paired.values() for r in group},{'same','change'})
-            for group in paired.values():
-                self.assertEqual(len(group),4)
-                self.assertEqual(len({target(r,'V2') for r in group}),1)
-                self.assertAlmostEqual(max(r['duration'] for r in group)-min(r['duration'] for r in group),5.)
+            # Reusing a completed main-only study does not regenerate audio.
+            with contextlib.redirect_stdout(io.StringIO()):prepare(args)
+            args.pause_per_c=1
+            with self.assertRaisesRegex(ValueError,'removed'):prepare(args)
+            args.pause_per_c=0
             # Data is portable and training does not need the original source JSONLs.
             relocated=root/'moved';study.rename(relocated)
-            self.assertEqual(len(load_study(relocated)),68)
+            self.assertEqual(len(load_study(relocated)),36)
             # Completed locks are not silently re-created over modified manifests.
             manifest=next((relocated/'manifests').glob('*.jsonl'))
             manifest.write_text(manifest.read_text()+'\n')

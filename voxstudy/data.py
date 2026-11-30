@@ -1,7 +1,6 @@
 """Index existing LibriSpeech and build matched, portable conversation datasets."""
 import argparse
 from collections import Counter,defaultdict
-from itertools import combinations
 import json
 from pathlib import Path
 import random
@@ -131,23 +130,13 @@ def plan(sources,c,rng,extras,min_s,max_s,gaps):
     speech_min=int(np.ceil((min_s-sum(gaps))*SR));speech_max=int(np.floor((max_s-sum(gaps))*SR))
     # Assign real identities to the already-drawn abstract schedule. Feasibility
     # may change the chosen people, never the change locations or gap values.
-    def feasible(identities):
-        if any(len(pools[identities[j]])<num for j,num in needed.items()):return False
+    for _ in range(1000):
+        identities=rng.sample(eligible,k)
+        if any(len(pools[identities[j]])<num for j,num in needed.items()):continue
         low=sum(sum(sorted(u['num_samples'] for u in pools[identities[j]])[:num]) for j,num in needed.items())
         high=sum(sum(sorted((u['num_samples'] for u in pools[identities[j]]),reverse=True)[:num]) for j,num in needed.items())
-        return low<=speech_max and high>=speech_min
-    identities=None
-    for _ in range(1000):
-        candidate=rng.sample(eligible,k)
-        if feasible(candidate):identities=candidate;break
-    if identities is None:
-        # Random sampling above is a 1000-try shortcut; an exhaustive search over
-        # every k-combination of eligible speakers only runs when it fails, and
-        # finds a feasible assignment whenever one exists (never resamples gaps
-        # or the change schedule -- same guarantee as the fast path above).
-        for combo in combinations(eligible,k):
-            if feasible(list(combo)):identities=list(combo);break
-        else:raise ValueError('No source identities can fill the fixed random schedule and duration; add shorter sources.')
+        if low<=speech_max and high>=speech_min:break
+    else:raise ValueError('No source identities can fill the fixed random schedule and duration; add shorter sources.')
     seq=[identities[j] for j in canonical]
     for _ in range(2000):
         used=set();us=[];samples=0
@@ -187,14 +176,15 @@ def render(root,study,us,gaps,cid,split,condition,pair_id):
     return row
 
 def prepare(a):
+    if getattr(a,'pause_per_c',0)!=0:raise ValueError('Paired-pause experiment removed; use --pause-per-c 0.')
     study=Path(a.study);study.mkdir(parents=True,exist_ok=True)
     sources=check_sources(a.sources)
     root=a.librispeech_root or json.loads((Path(a.sources)/'location.json').read_text())['librispeech_root']
-    spec=dict(version=3,protocol='random-gaps-and-schedules-v3',seed=a.seed,train_per_c=a.train_per_c,dev_per_c=a.dev_per_c,test_per_c=a.test_per_c,
-        pause_per_c=a.pause_per_c,pauses=[0.,.5,2.,5.],
+    spec=dict(version=3,protocol='random-gaps-and-schedules-v3-main-only',seed=a.seed,train_per_c=a.train_per_c,dev_per_c=a.dev_per_c,test_per_c=a.test_per_c,
+        pause_per_c=0,pauses=[],
         gap_law='iid: 10% zero; otherwise uniform[0,0.5] seconds; independent of identity',
-        main_extra_utterances=[0,1,2,3],pause_extra_utterances=[1,2,3],
-        pause_boundary_type='random same OR change; one selected splice per paired group',train_changes=[2,3,4,5],test_changes=list(range(2,10)),
+        main_extra_utterances=[0,1,2,3],pause_extra_utterances=[],
+        pause_boundary_type=None,train_changes=[2,3,4,5],test_changes=list(range(2,10)),
         source_hashes={s:sha(Path(a.sources)/f'{s}.jsonl') for s in sources})
     if (study/'spec.json').exists() and json.loads((study/'spec.json').read_text())!=spec:
         raise ValueError('Dataset configuration changed: use a new STUDY directory.')
@@ -208,13 +198,12 @@ def prepare(a):
         split_count=getattr(a,split+'_per_c');cs=range(2,6) if split!='test' else range(2,10)
         for c in cs:
             jobs=[('mixed',split_count)]
-            if split=='test' and a.pause_per_c:jobs.append(('pause',a.pause_per_c))
             for kind,job_count in jobs:
                 relative=f'manifests/{split}_C{c}_{kind}.jsonl';manifest=study/relative
                 manifests.append(relative)
                 if manifest.exists():
                     rows=read_jsonl(manifest)
-                    if len(rows)!=job_count*(4 if kind=='pause' else 1):raise ValueError('Incomplete manifest')
+                    if len(rows)!=job_count:raise ValueError('Incomplete manifest')
                     for row in rows:
                         if not (study/row['audio']).is_file():raise FileNotFoundError(study/row['audio'])
                     print(f'Reusing {relative}',flush=True);continue
@@ -223,26 +212,17 @@ def prepare(a):
                     structure_rng=rng_for(a.seed,split,c,kind,i,'structure')
                     gaps_rng=rng_for(a.seed,split,c,kind,i,'gaps')
                     audio_rng=rng_for(a.seed,split,c,kind,i,'audio-and-identities')
-                    extras=structure_rng.randint(1 if kind=='pause' else 0,3)
+                    extras=structure_rng.randint(0,3)
                     gaps=sample_gaps(c+extras,gaps_rng)
-                    # Reserve 5s so every paired pause, regardless of boundary label,
-                    # remains <=30s. Main speech duration remains 20-30s total.
-                    us,gaps=plan(sources[split],c,audio_rng,extras,21. if kind=='pause' else 20.,25. if kind=='pause' else 30.,gaps)
+                    # Main conversation only: no paired silence interventions.
+                    us,gaps=plan(sources[split],c,audio_rng,extras,20.,30.,gaps)
                     cid=f'{split}-C{c}-{kind}-{i:05d}'
-                    pair_boundary=None;pair_type=None
-                    if kind=='pause':
-                        pair_type=structure_rng.choice(['same','change'])
-                        candidates=[j for j in range(len(us)-1) if (us[j]['speaker_id']==us[j+1]['speaker_id'])==(pair_type=='same')]
-                        pair_boundary=structure_rng.choice(candidates)
-                    for pause_value in (spec['pauses'] if kind=='pause' else [None]):
-                        pg=list(gaps)
-                        if pair_boundary is not None:pg[pair_boundary]=pause_value
-                        suffix=f'-p{pause_value:g}' if kind=='pause' else ''
-                        condition=f'pause_{pair_type}_{pause_value:g}' if kind=='pause' else ('same_speaker' if extras else 'alternating')
-                        row=render(root,study,us,pg,cid+suffix,split,condition,cid)
-                        row.update(extra_utterances=extras,paired_boundary_index=pair_boundary,paired_boundary_type=pair_type)
-                        assert row['changes']==c and row['duration']<=30.0001
-                        rows.append(row)
+                    condition='same_speaker' if extras else 'alternating'
+                    row=render(root,study,us,gaps,cid,split,condition,cid)
+                    row.update(extra_utterances=extras,paired_boundary_index=None,paired_boundary_type=None)
+                    if row['changes']!=c or not 19.9999<=row['duration']<=30.0001:
+                        raise ValueError(f'Invalid generated conversation: {cid}')
+                    rows.append(row)
                     if (i+1)%25==0 or i+1==job_count:print(f'{split} C{c} {kind}: {i+1}/{job_count}',flush=True)
                 write_jsonl(manifest,rows)
     lock=dict(spec=spec,manifests={p:sha(study/p) for p in manifests})
@@ -251,6 +231,8 @@ def prepare(a):
 
 def load_study(study,split=None,verify_audio=False):
     study=Path(study);lock=json.loads((study/'data_lock.json').read_text());rows=[]
+    if lock['spec'].get('pause_per_c',0)!=0:
+        raise ValueError('This main-only release does not load paired-pause studies. Use the new speaker-v3-main-only STUDY directory.')
     for p,digest in lock['manifests'].items():
         if sha(study/p)!=digest:raise ValueError(f'Manifest modified: {p}')
         rows.extend(read_jsonl(study/p))
@@ -268,6 +250,7 @@ def load_study(study,split=None,verify_audio=False):
     for a,b in [('train','dev'),('train','test'),('dev','test')]:
         if ss[a]&ss[b]:raise ValueError('Conversation speaker leakage')
     for r in rows:
+        if r['condition'].startswith('pause_'):raise ValueError('Paired-pause rows are not part of this main-only study.')
         if r['split'] in ['train','dev'] and (r['changes'] not in range(2,6) or r['duration']>30.0001):raise ValueError('Training boundary violation')
         if len(turns(r))-1!=r['changes']:raise ValueError('Wrong change label')
         if not (19.9999<=r['duration']<=30.0001):raise ValueError('Conversation outside 20-30s study bounds')
@@ -333,7 +316,7 @@ def main():
     p=argparse.ArgumentParser();sub=p.add_subparsers(dest='cmd',required=True)
     q=sub.add_parser('sources');q.add_argument('--librispeech-root',required=True);q.add_argument('--sources',required=True);q.add_argument('--allow-partial',action='store_true',help='Explicitly permit intentional subsets; safety checks remain enabled')
     q=sub.add_parser('prepare');q.add_argument('--sources',required=True);q.add_argument('--study',required=True);q.add_argument('--librispeech-root')
-    for name,default in [('seed',1986),('train-per-c',1500),('dev-per-c',200),('test-per-c',500),('pause-per-c',100)]:q.add_argument('--'+name,type=int,default=default)
+    for name,default in [('seed',1986),('train-per-c',1500),('dev-per-c',200),('test-per-c',500),('pause-per-c',0)]:q.add_argument('--'+name,type=int,default=default)
     q=sub.add_parser('audit');q.add_argument('--study',required=True);q.add_argument('--verify-audio',action='store_true')
     a=p.parse_args()
     if a.cmd=='sources':index(a.librispeech_root,a.sources,a.allow_partial)

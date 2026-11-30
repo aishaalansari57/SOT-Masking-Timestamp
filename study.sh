@@ -4,10 +4,10 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
 export PYTHONUNBUFFERED=1
 BASE="${BASE:-/content/VoxtralSpeakerStudyV3}"
-STUDY="${STUDY:-$BASE/data/speaker-v3}"
+STUDY="${STUDY:-$BASE/data/speaker-v3-main-only}"
 SOURCES="${SOURCES:-$BASE/sources}"
-RUNS="${RUNS:-$BASE/runs}"
-RESULTS="${RESULTS:-$BASE/results}"
+RUNS="${RUNS:-$BASE/runs-main-only}"
+RESULTS="${RESULTS:-$BASE/results-main-only}"
 CACHE="${CACHE:-$BASE/cache}"
 VENV_DIR="${VENV_DIR:-$ROOT/.venv}"
 PYTHON="${PYTHON:-$VENV_DIR/bin/python}"
@@ -37,7 +37,10 @@ case "$ACTION" in
    if [[ -n "${LIBRISPEECH_ROOT:-}" ]]; then args+=(--librispeech-root "$LIBRISPEECH_ROOT"); fi
    "$PYTHON" -m voxstudy.data prepare --sources "$SOURCES" --study "$STUDY" \
      --seed "${SEED:-1986}" --train-per-c "${TRAIN_PER_C:-1500}" --dev-per-c "${DEV_PER_C:-200}" \
-     --test-per-c "${TEST_PER_C:-500}" --pause-per-c "${PAUSE_PER_C:-100}" "${args[@]}"
+     --test-per-c "${TEST_PER_C:-500}" --pause-per-c "${PAUSE_PER_C:-0}" "${args[@]}"
+   ;;
+ audit-excel)
+   "$PYTHON" -m voxstudy.audit_excel --study "$STUDY" --output "${AUDIT_XLSX:-$BASE/manual-audit-main-only.xlsx}" --per-group "${AUDIT_PER_GROUP:-2}" --seed "${SEED:-1986}"
    ;;
  audit) "$PYTHON" -m voxstudy.data audit --study "$STUDY" ;;
  verify) "$PYTHON" -m voxstudy.data audit --study "$STUDY" --verify-audio ;;

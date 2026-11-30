@@ -9,10 +9,13 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export BASE="${BASE:-$HOME/scratch/aisha-voxtral}"
 export LIBRISPEECH_ROOT="${LIBRISPEECH_ROOT:-$HOME/scratch/aisha/data/LibriSpeech}"
 export SOURCES="${SOURCES:-$BASE/sources}"
-export STUDY="${STUDY:-$BASE/data/speaker-v3}"
+# Paired-pause generation was removed from study.sh/voxstudy.data; this is a
+# fresh study directory name so the old pause-era speaker-v3 lock is never reused.
+export STUDY="${STUDY:-$BASE/data/speaker-v3-main-only}"
 export CACHE="${CACHE:-$BASE/cache}"
-export RUNS="${RUNS:-$BASE/runs}"
+export RUNS="${RUNS:-$BASE/runs-main-only}"
 export HF_HOME="${HF_HOME:-$CACHE}"
+export PAUSE_PER_C="${PAUSE_PER_C:-0}"
 
 # Small results/checkpoints-free outputs stay in the repo, next to the code.
 export RESULTS="${RESULTS:-$REPO/results}"
