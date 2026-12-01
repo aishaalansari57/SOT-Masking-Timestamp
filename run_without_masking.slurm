@@ -58,7 +58,8 @@ stage_audit_excel() {
 # finished at least one epoch. Pick train vs. resume based on run state so a resubmit
 # after a time limit/preemption continues instead of crashing.
 train_or_resume() {
-  local variant=$1 run="$RUNS/$variant"
+  local variant=$1
+  local run="$RUNS/$variant"
   if [ -f "$run/last.json" ]; then
     run_stage "train-$variant" bash run_without_masking.sh resume "$variant"
   else

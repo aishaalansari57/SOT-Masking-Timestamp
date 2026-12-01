@@ -16,6 +16,7 @@ export CACHE="${CACHE:-$BASE/cache}"
 export RUNS="${RUNS:-$BASE/runs-main-only}"
 export HF_HOME="${HF_HOME:-$CACHE}"
 export PAUSE_PER_C="${PAUSE_PER_C:-0}"
+export AUDIT_XLSX="${AUDIT_XLSX:-$BASE/manual-audit-main-only.xlsx}"
 
 # Small results/checkpoints-free outputs stay in the repo, next to the code.
 export RESULTS="${RESULTS:-$REPO/results}"
