@@ -110,7 +110,7 @@ def train(a):
     preflight=Path(a.study)/'preflight'/f'{a.variant}.json'
     if not preflight.exists():raise RuntimeError(f'Run smoke {a.variant} on this GPU first.')
     check=json.loads(preflight.read_text())
-    if check.get('revision')!=cfg['revision'] or check.get('data_lock_sha256')!=cfg['data_lock_sha256'] or check.get('code_fingerprint')!=cfg['code_fingerprint'] or not check.get('gradient_check'):
+    if check.get('revision')!=cfg['revision'] or check.get('data_lock_sha256')!=cfg['data_lock_sha256'] or check.get('code_fingerprint')!=cfg['code_fingerprint'] or not check.get('gradient_check') or check.get('preflight_status')!='passed' or not check.get('cache_check'):
         raise RuntimeError('Preflight does not match this model/data; rerun smoke.')
     rows=load_study(a.study);tr=[r for r in rows if r['split']=='train'];dev=[r for r in rows if r['split']=='dev']
     if a.train_limit:tr=tr[:a.train_limit]

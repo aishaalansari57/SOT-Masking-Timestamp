@@ -73,7 +73,7 @@ been erased. Nor does it guarantee better performance.
 
 For fair interpretation, compare V0 versus V1 to isolate masking. Compare V0 versus V3
 or V2 versus V4 to examine ordering, and inspect both transcription and identity metrics.
-Use paired conversations when assessing the effect of pause length. Never tune on test.
+The paired-pause experiment is removed in this release. Never tune on test.
 
 ## Scope limits
 

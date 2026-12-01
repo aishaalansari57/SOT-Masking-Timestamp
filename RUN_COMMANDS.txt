@@ -7,7 +7,7 @@ All five experiments and the unadapted baselines use the SAME newly generated au
 
 export ROOT=/content/voxtral-speaker-study-v3
 export BASE=/content/VoxtralSpeakerStudyV3
-export STUDY="$BASE/data/speaker-v3"
+export STUDY="$BASE/data/speaker-v3-main-only"
 export SOURCES="$BASE/sources"
 export RUNS="$BASE/runs"
 export RESULTS="$BASE/results"
@@ -112,7 +112,7 @@ runtime replacement. When backing up, copy the entire STUDY (not just audio), in
 manifests and data_lock.json, plus runs/results. Back up checkpoints only when idle.
 Do not change output directories mid-job. No automatic Drive trash deletion is included.
 
-DEFAULT COUNTS: 6000 train, 800 dev, 4000 main test, 3200 paired pause recordings.
+DEFAULT COUNTS: 6000 train, 800 dev, 4000 main test, 0 paired pause recordings.
 DATA LENGTH: all 20–30 seconds. No absolute/delta timestamps or long-duration data here.
 RANDOMNESS: same gap distribution at both boundary labels; seeded for reproducibility.
 A new random seed is a new study. The model can still memorize; these changes remove

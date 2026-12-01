@@ -31,23 +31,13 @@ two people, identities must alternate at true change points; that is a constrain
 task, not a fixed person-order rule. SC1 still denotes first appearance by definition.
 The added gap distribution is short enough to keep high-C conversations within 30 s.
 
-## Matched pause diagnostics
+## Paired-pause experiment removed
 
-For each of 100 base conversations per C, randomly choose whether to intervene at a
-SAME-speaker or a CHANGED-speaker boundary, then randomly select such a boundary.
-Render four versions with 0, 0.5, 2 and 5 s at that one boundary. Every other waveform,
-utterance order and inserted gap remains identical within the group.
-
-Both identity outcomes therefore occur in this diagnostic design; a long pause is not
-reserved for the same-speaker class. These fixed diagnostic durations are NOT a training
-schedule. The 2/5 s values test pause-duration extrapolation. Paired examples have 1–3
-extra utterances to ensure both boundary types exist. A 21–25 s base plan reserves room
-so that all four final recordings remain within 20–30 s.
-
-Paired conditions are named `pause_same_0`, `pause_change_0`, etc. Their approximate
-same/change balance is random, not forced by file index. `matched-pauses.json` and the
-selected-boundary metric preserve paired identity. Do not treat the four versions as
-independent recordings in uncertainty estimates.
+This release generates only the main 20–30-second conversations. The extra
+0/0.5/2/5-second paired-pause diagnostic is removed. Small random 0–0.5-second
+inter-utterance gaps remain, with the same distribution at same/change boundaries.
+No paired pause cases are generated or loaded. Use the new default STUDY path
+`$BASE/data/speaker-v3-main-only`; previous datasets are not modified.
 
 ## What is deliberately held fixed?
 
@@ -56,7 +46,7 @@ independent recordings in uncertainty estimates.
 | Train | C2–C5 | 1,500 | 6,000 |
 | Dev | C2–C5 | 200 | 800 |
 | Main test | C2–C9 | 500 | 4,000 |
-| Paired pause test | C2–C9 | 100 base groups × 4 | 3,200 |
+| Paired pause test | Removed | 0 | 0 |
 
 C means chronological speaker changes, not distinct people. All recordings are 20–30 s,
 16-kHz mono, nonoverlapping concatenated natural LibriSpeech recordings. Source speakers

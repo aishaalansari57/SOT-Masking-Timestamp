@@ -1,0 +1,11 @@
+test_bf16_token_disagreement_blocks_even_with_good_fp32 (test_preflight_gate.PreflightGateTests.test_bf16_token_disagreement_blocks_even_with_good_fp32) ... ok
+test_failed_reference_blocks (test_preflight_gate.PreflightGateTests.test_failed_reference_blocks) ... ok
+test_initialization_failure_invalidates_previous_success (test_preflight_gate.PreflightGateTests.test_initialization_failure_invalidates_previous_success) ... ok
+test_large_bf16_needs_reference (test_preflight_gate.PreflightGateTests.test_large_bf16_needs_reference) ... ok
+test_small_error_still_requires_finite_and_matching_tokens (test_preflight_gate.PreflightGateTests.test_small_error_still_requires_finite_and_matching_tokens) ... ok
+test_training_requires_explicit_success (test_preflight_gate.PreflightGateTests.test_training_requires_explicit_success) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.021s
+
+OK
