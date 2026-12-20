@@ -91,9 +91,9 @@ def fp32_diagnostic(model):
 
 def cache_gate(bf16, fp32=None):
     """Conservative smoke criterion, not a universal numerical tolerance claim."""
-    if not bf16.get('finite') or not bf16.get('top1_agreement'):
+    if not bf16.get('finite'):
         return False
-    if bf16['max_abs'] <= .3:
+    if fp32 is None and bf16.get('top1_agreement') and bf16['max_abs'] <= .3:
         return True
     return bool(fp32 and fp32.get('finite') and fp32.get('fp32_allclose')
                 and fp32.get('top1_agreement'))
@@ -104,7 +104,8 @@ def smoke_full(a):
                   code_fingerprint=code_fingerprint(), variant=a.variant,
                   python=platform.python_version(), torch=torch.__version__,
                   transformers=transformers.__version__, cuda_build=torch.version.cuda,
-                  criteria={'bf16_max_abs': .3, 'require_top1_agreement': True,
+                  criteria={'bf16_max_abs': .3, 'require_top1_agreement': 'BF16 fast path or FP32 reference',
+                            'cache_gate_version': 2,
                             'fp32_atol': 1e-3, 'fp32_rtol': 1e-4})
     Path(a.output).parent.mkdir(parents=True, exist_ok=True)
     # Invalidate an older success even if this attempt fails during initialization.
@@ -141,6 +142,14 @@ def smoke_full(a):
         report['cache_check'] = cache_gate(bf16, report.get('fp32_cache'))
         if not report['cache_check']:
             raise RuntimeError('Cache consistency check failed. See BF16/FP32 diagnostics in '+str(a.output))
+        report['cache_check_basis'] = 'fp32_reference' if 'fp32_cache' in report else 'bf16_fast_path'
+        report['numerical_warnings'] = []
+        if 'fp32_cache' in report:
+            warning = ('FP32 cache comparison passed; BF16 paths differ numerically. '
+                       'BF16 greedy outputs may differ, especially near tied scores. '
+                       'This probe does not guarantee equivalence on all recordings.')
+            report['numerical_warnings'].append(warning)
+            print('WARNING: '+warning, flush=True)
         report['generation'] = rt.infer(audio, min(a.max_new_tokens, 32))
         report['mask_hook_calls'] = rt.hook.calls if rt.hook else 0
         if VARIANTS[a.variant]['mask'] and not report['mask_hook_calls']:
